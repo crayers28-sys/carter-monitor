@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#09090d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CART3R Monitor">
+<link rel="manifest" href="manifest.webmanifest">
+<title>CART3R iPhone Monitor</title>
+<style>
+:root{color-scheme:dark;--bg:#09090d;--panel:#15151c;--line:#55202a;--red:#ff354b;--muted:#a69aa0;--green:#52dc91}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#260b13 0,#09090d 45%);color:#f7f3f4;font:15px -apple-system,BlinkMacSystemFont,sans-serif;padding:env(safe-area-inset-top) 16px calc(24px + env(safe-area-inset-bottom))}
+header{padding:22px 2px 16px}h1{margin:0;color:var(--red);font-size:30px;letter-spacing:1px;font-weight:900}header p,.muted{color:var(--muted);font-size:11px;letter-spacing:1px}
+.pill{display:inline-block;border:1px solid #28583d;color:var(--green);border-radius:99px;padding:5px 9px;font-size:10px;font-weight:800}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}.card{background:linear-gradient(145deg,#19171e,#111117);border:1px solid var(--line);border-radius:17px;padding:15px;margin:0 0 12px;box-shadow:0 8px 28px #0005}
+.label{font-size:10px;letter-spacing:1px;color:var(--muted);font-weight:800}.value{font-size:20px;font-weight:800;margin:9px 0 4px;overflow-wrap:anywhere}.detail{font-size:12px;color:var(--muted);line-height:1.45}
+h2{font-size:13px;letter-spacing:1px;color:#ff7785;margin:8px 0 12px}
+button{border:1px solid #8a2635;background:#3a1019;color:#fff;border-radius:12px;padding:12px 14px;font-weight:800;font-size:12px}
+button.secondary{background:#17151b;border-color:#50313a}button:active{transform:scale(.98)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.bar{height:7px;background:#302b32;border-radius:20px;overflow:hidden;margin-top:12px}.bar span{display:block;height:100%;width:0;background:var(--red)}
+.item{padding:12px 0;border-top:1px solid #ffffff12}.item b{display:block;font-size:13px;margin-bottom:4px}.item p{margin:0;color:var(--muted);font-size:12px;line-height:1.5}
+.notice{border-color:#77511c;background:#21190e}.notice .label{color:#ffc66d}
+footer{text-align:center;color:#82777d;font-size:10px;padding:15px}
+</style>
+</head>
+<body>
+<header>
+ <div class="row"><div><h1>CART3R</h1><p>IPHONE PERFORMANCE MONITOR</p></div><span class="pill">LOCAL DASHBOARD</span></div>
+ <div class="row"><span class="muted" id="updated">Waiting for first scan</span><button id="refresh">REFRESH</button></div>
+</header>
+<section class="card">
+ <div class="label">DEVICE CHECK</div><div class="value" id="device">Checking browser…</div>
+ <div class="detail" id="browser"></div>
+</section>
+<div class="grid">
+ <section class="card"><div class="label">THERMAL SENSOR</div><div class="value">Unavailable</div><div class="detail">iOS does not expose exact temperature or thermal-state readings to a web app.</div></section>
+ <section class="card"><div class="label">BATTERY</div><div class="value">Restricted</div><div class="detail">Safari does not provide a dependable battery status API.</div></section>
+ <section class="card"><div class="label">DEVICE STORAGE</div><div class="value" id="storage">Checking…</div><div class="detail" id="storageDetail">Browser storage estimate only, not total iPhone storage.</div></section>
+ <section class="card"><div class="label">NETWORK</div><div class="value" id="network">Checking…</div><div class="detail">Connection status reported by the browser.</div></section>
+</div>
+<section class="card">
+ <div class="row"><h2>OPTIMIZATION CHECKLIST</h2><span class="pill">SAFE ACTIONS</span></div>
+ <div class="item"><b>1. Check battery health</b><p>Open Settings → Battery → Battery Health & Charging. Review Maximum Capacity and Peak Performance Capability.</p></div>
+ <div class="item"><b>2. Find storage pressure</b><p>Open Settings → General → iPhone Storage. Review large videos, downloads, and unused apps. Keep some free space available.</p></div>
+ <div class="item"><b>3. Review background refresh</b><p>Open Settings → General → Background App Refresh. Turn it off for apps that do not need background updates.</p></div>
+ <div class="item"><b>4. Check battery usage</b><p>Open Settings → Battery. Look for apps with unusually high battery use and compare screen-on and background activity.</p></div>
+ <div class="item"><b>5. Reduce heat</b><p>Keep the phone out of direct sun. Pause demanding games, navigation, or video recording if it becomes hot. Do not put it in a refrigerator or freezer.</p></div>
+ <div class="item"><b>6. Restart if performance remains poor</b><p>Save your work, restart the iPhone, then check whether the issue returns.</p></div>
+</section>
+<section class="card notice">
+ <div class="label">IMPORTANT IOS LIMITATIONS</div>
+ <p class="detail">This web app cannot inspect other apps' CPU or RAM use, list background processes, read exact CPU/battery temperatures, or measure system-wide CPU load. It does not clean RAM, kill tasks, or change hidden iOS settings. Claims to do those things from an ordinary web app are misleading.</p>
+</section>
+<section class="card">
+ <h2>ABOUT THIS DASHBOARD</h2>
+ <p class="detail">CART3R Monitor runs in your browser and stores no personal metrics on a remote server. Browser storage figures refer only to this website's own storage allowance.</p>
+ <div class="row"><button class="secondary" id="help">INSTALL HELP</button><button class="secondary" id="reset">RESET VIEW</button></div>
+</section>
+<footer>CART3R.JAILBREAK · iOS WEB MONITOR · NO DEVICE MODIFICATIONS</footer>
+<script>
+const $=id=>document.getElementById(id);
+function fmt(n){if(!Number.isFinite(n))return "Unavailable";const u=["B","KB","MB","GB"];let i=0;while(n>=1024&&i<u.length-1){n/=1024;i++}return n.toFixed(i?1:0)+" "+u[i]}
+async function scan(){
+ const ua=navigator.userAgent;
+ const isIOS=/iPhone|iPad|iPod/.test(ua);
+ $("device").textContent=isIOS?"Apple mobile device":"Browser device";
+ $("browser").textContent=(isIOS?"iOS browser detected. ":"")+ua.slice(0,110);
+ $("network").textContent=navigator.onLine?"ONLINE":"OFFLINE";
+ if(navigator.storage&&navigator.storage.estimate){
+  try{const e=await navigator.storage.estimate();$("storage").textContent=fmt(e.usage||0);$("storageDetail").textContent="This site's browser data used; quota "+fmt(e.quota||0)+". Not your phone's disk usage."}
+  catch{$("storage").textContent="Unavailable"}
+ }else{$("storage").textContent="Unavailable"}
+ $("updated").textContent="Last scan: "+new Date().toLocaleTimeString();
+}
+$("refresh").onclick=scan;
+$("reset").onclick=()=>{window.scrollTo({top:0,behavior:"smooth"});scan()};
+$("help").onclick=()=>alert("To install: open this site in Safari, tap Share, scroll down, then choose Add to Home Screen. If that option is missing, make sure you are using Safari and a secure HTTPS address.");
+scan();
+if("serviceWorker" in navigator && location.protocol.startsWith("http")){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}))}
+</script>
+</body></html>
